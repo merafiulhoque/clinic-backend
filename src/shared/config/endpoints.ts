@@ -56,5 +56,8 @@ export const PUBLIC_ENDPOINTS = {
 export const PREFIX_PATIENT_MODULE = BASE + "/patient-module"
 
 export const PATIENT_MODULE_ENDPOINTS = {
-    VIEW_APPOINTMENTS: "/:clinicId/view-appointments"
+  VIEW_APPOINTMENTS: "/:clinicId/appointments",
+  VIEW_SCHEDULES: "/:clinicId/schedules",
+  WALKIN_PATIENT_REGISTRATION: "/walkin-patient-registration",
+  PATIENT_LOOKUP: "/:clinicId/patient-lookup"
 } as const

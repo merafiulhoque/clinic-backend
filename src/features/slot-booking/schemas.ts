@@ -19,7 +19,6 @@ export const bookSlotSchema = z.object({
         (value) => new Date(`${value}T00:00:00.000Z`)
     ),
     patientName: z.string().trim().min(1),
-    patientEmail: z.email(),
     patientPhone: z.string().trim().min(10).max(20).regex(/^[+0-9\s-]+$/),
     idempotencyKey: z.uuid(),
 });

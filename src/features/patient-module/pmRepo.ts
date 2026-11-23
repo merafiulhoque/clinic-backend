@@ -3,6 +3,7 @@ import { prisma } from "shared/clients/prisma.js"
 
 import { viewAppointmentFilterType } from "./schemas.js";
 import { Prisma } from "generated/prisma/client.js";
+import { getWeekDayFromDate } from "features/slot-booking/slotsRepo.js";
 
 export const viewAppointments = async (
   clinicId: number,
@@ -13,7 +14,7 @@ export const viewAppointments = async (
   switch (filter.type) {
     case "today": {
       const today = new Date();
-    
+
       const start = new Date(Date.UTC(
         today.getFullYear(),
         today.getMonth(),
@@ -21,11 +22,11 @@ export const viewAppointments = async (
       ));
       const end = new Date(start);
       end.setUTCDate(end.getUTCDate() + 1);
-    
+
       dateFilter.gte = start;
       dateFilter.lt = end;
       break;
-    } 
+    }
 
     case "range": {
       dateFilter.gte = new Date(filter.from);
@@ -84,4 +85,66 @@ export const viewAppointments = async (
       { startTime: "asc" },
     ],
   });
+};
+
+
+
+export const viewTodaySchedules = async(
+  clinicId: number,
+  date: Date
+) => {
+  const weekDay = getWeekDayFromDate(date)
+  return prisma.$queryRaw`
+      select
+        d."firstName",
+        d."middleName",
+        d."lastName",
+        d."qualification",
+        ds.id,
+        ds."startTime",
+        ds."endTime",
+        max(ap."endTime") as "lastAppointmentEnd"
+      from "Doctor" d
+      inner join "DoctorClinic" dc
+        on d.id = dc."doctorId"
+        and dc."clinicId" = ${clinicId}
+      inner join "DoctorSchedule" ds
+        on dc.id = ds."doctorClinicId"
+        and ds."dayOfWeek" = ${weekDay}
+      left join "Appointment" ap
+        on ap."doctorScheduleId" = ds.id
+        and ap."appointmentDate" = ${date}
+        and ap.status <> 'CANCELLED'
+      group by
+        d."firstName",
+        d."middleName",
+        d."lastName",
+        d."qualification",
+        ds.id
+      ;
+    `
+}
+
+
+
+export const patientLookup = async (
+  clinicId: number,
+  patientName: string = "",
+  patientPhone: string = ""
+) => {
+  return prisma.$queryRaw`
+    SELECT DISTINCT
+      a."patientName",
+      a."patientPhone"
+    FROM "Appointment" a
+    INNER JOIN "DoctorSchedule" ds
+      ON a."doctorScheduleId" = ds.id
+    INNER JOIN "DoctorClinic" dc
+      ON ds."doctorClinicId" = dc.id
+    WHERE
+      dc."clinicId" = ${clinicId}
+      AND (${patientName} = '' OR a."patientName" ILIKE ${`%${patientName}%`})
+      AND (${patientPhone} = '' OR a."patientPhone" ILIKE ${`%${patientPhone}%`})
+    LIMIT 10
+  `;
 };

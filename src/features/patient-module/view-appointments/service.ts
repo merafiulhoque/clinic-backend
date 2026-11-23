@@ -18,19 +18,17 @@ export const viewAppointmentService = async (
   const allowedRoles: Role[] = [
     Role.MANAGER,
     Role.OWNER,
-    Role.RECEPTIONIST,
   ];
 
   if (!allowedRoles.includes(userRole.role)) {
-    throw new AppError(403, `Does not have permission: role: ${userRole.role}`);
+    throw new AppError(403, `Does not have permission`);
   }
 
-  const redistEntry = await redis.get(redisKeyForViewAppointments(clinicId, filter.page))
-
+  const redistEntry = await redis.get(redisKeyForViewAppointments(clinicId, JSON.stringify(filter)))
   if (!redistEntry) {
     const appointments =  normalize(await viewAppointments(clinicId, filter))
     await redis.set(
-      redisKeyForViewAppointments(clinicId, filter.page),
+      redisKeyForViewAppointments(clinicId, JSON.stringify(filter)),
       JSON.stringify(appointments),
       {
         expiration: {

@@ -11,9 +11,11 @@ export const getStatService = async (
 ) => {
   const userRole = await getUserRole(clinicId, userId)
 
+  const allowedRoles: Role[] = [Role.OWNER, Role.MANAGER]
+
   if (!userRole) throw new AppError(400, "could not get user role")
 
-  if (![Role.OWNER, Role.MANAGER, Role.RECEPTIONIST, Role.STAFF, Role.DOCTOR].includes(userRole.role)) {
+  if (!allowedRoles.includes(userRole.role)) {
     throw new AppError(403, "access denied")
   }
 

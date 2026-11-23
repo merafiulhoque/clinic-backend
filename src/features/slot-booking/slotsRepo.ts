@@ -15,7 +15,7 @@ const weekdays = [
     Weekday.SATURDAY
 ]
 
-const getWeekDayFromDate = (date: Date): Weekday => {
+export const getWeekDayFromDate = (date: Date): Weekday => {
     return weekdays[date.getUTCDay()]
 }
 
@@ -144,7 +144,6 @@ export const bookSlot = async (data: BookSlotData) => {
             endTime:
               nextAvailableTime + APPOINTMENT_DURATION,
             patientName: data.patientName,
-            patientEmail: data.patientEmail,
             patientPhone: data.patientPhone,
             idempotencyKey: data.idempotencyKey,
           },

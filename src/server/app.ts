@@ -37,11 +37,12 @@ export function createApp() {
     credentials: false,
   }))
 
+  app.use(morgan("dev"))
 
-  app.use(morgan(":method :status :response-time ms", {
-      skip: (_req, res) => res.statusCode < 400,
-    })
-  );
+  // app.use(morgan(":method :status :response-time ms", {
+  //     skip: (_req, res) => res.statusCode < 400,
+  //   })
+  // );
 
   app.use(rateLimitMiddleware(50, 60*1000)) // 50 limit per 60 seconds
 

@@ -13,8 +13,8 @@ export const bookSlotService = async (
   const bookingData = await bookSlot(data)
   // const whatsappSendData = await sendWpMessage(`${"91"+data.patientPhone}`, normalize(data.patientName, bookingData))
   await redis.del(redisKeyGetStat(bookingData.doctorSchedule.doctorClinic.clinics.id)) // delete when a person books a slot
-  
-  return bookingData
+
+  return normalize(data.patientName, bookingData)
 }
 
 
@@ -33,6 +33,6 @@ const normalize = (
   appointmentTime: formatTime(bookingReport.startTime),
   AppointmentStatus: bookingReport.status
   }
-
-  return `Hey Mr. ${refined.patientName}, the status of your request for appointment for Dr. ${refined.doctorName} on ${refined.appointmentDate} at ${refined.clinicName + ", " + refined.clinicLocation} is ${refined.AppointmentStatus}. Your appointment time is ${refined.appointmentTime}. Please visit before your slot time. Thank you.`
+  return refined
+  // return `Hey Mr. ${refined.patientName}, the status of your request for appointment for Dr. ${refined.doctorName} on ${refined.appointmentDate} at ${refined.clinicName + ", " + refined.clinicLocation} is ${refined.AppointmentStatus}. Your appointment time is ${refined.appointmentTime}. Please visit before your slot time. Thank you.`
 }

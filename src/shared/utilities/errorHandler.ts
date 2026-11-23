@@ -38,7 +38,7 @@ export const errorHandler = (
             return res.status(404).json({error: "record not found"})
         }
   }
-    console.error(err)
-    return res.status(500).json({error: "Internal Server Error"})
+  console.log(err)
+  return res.status(500).json({error: "Internal Server Error"})
 
 }

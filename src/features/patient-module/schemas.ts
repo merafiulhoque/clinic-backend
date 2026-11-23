@@ -40,3 +40,11 @@ export type AppointmentView = {
     appointmentStatus: AppointmentStatus;
     doctorName: string;
 }
+
+
+export const patientLookupSchema = z.object({
+  patientName: z.string().optional(),
+  patientPhone: z.string().optional()
+})
+
+export type patientlookupType = z.infer<typeof patientLookupSchema>

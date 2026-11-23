@@ -83,7 +83,6 @@ model DoctorSchedule {
 
 model Appointment {
   patientName      String
-  patientEmail     String
   patientPhone     String
   appointmentDate  DateTime          @db.Date
   startTime        Int
@@ -102,9 +101,6 @@ model Appointment {
 
 enum Role {
   OWNER
-  STAFF
-  RECEPTIONIST
-  DOCTOR
   MANAGER
 }
 
