@@ -1,5 +1,5 @@
 import { prisma } from "shared/clients/prisma.js"
-import { userSignupData } from "./schema.js"
+import { passwordResetData, userSignupData } from "./schema.js"
 
 export const emailExists = async (
     data: userSignupData
@@ -50,4 +50,21 @@ export const getLoggedInUsersDetail = async (
             }
         }
     })
+}
+
+
+
+export const passwordReset = (
+  email: string,
+  passwordHash: string
+) => {
+  return prisma.user.update({
+    where: { email },
+    data: {
+      passwordHash: passwordHash
+    },
+    select: {
+      email: true
+    }
+  })
 }

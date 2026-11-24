@@ -8,6 +8,7 @@ node_modules
 .windsurf
 skills-lock.json
 /dist
+/dist/*
 .idea
 
 /node_modules

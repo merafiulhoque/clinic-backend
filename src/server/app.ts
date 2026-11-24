@@ -32,7 +32,7 @@ export function createApp() {
   app.use(helmet())
   app.use(cors({
     origin: cfg.ALLOWED_ORIGIN,
-    methods: ["GET", "POST"],
+    methods: ["GET", "POST", "PATCH", "OPTIONS"],
     allowedHeaders: ["Authorization", "Content-Type"],
     credentials: false,
   }))
