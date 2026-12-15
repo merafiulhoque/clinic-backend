@@ -1,4 +1,4 @@
-import { AppointmentStatus } from "generated/prisma/enums.js";
+import { AppointmentStatus, PaymentMode, PaymentStatus, PaymentType } from "generated/prisma/enums.js";
 import z from "zod";
 
 export const viewSlotSchema = z.object({
@@ -29,7 +29,8 @@ export type BookSlotData = z.infer<typeof bookSlotSchema>;
 export type BookingReportData = {
     appointmentDate: Date;
     doctorSchedule: {
-        doctorClinic: {
+      doctorClinic: {
+          fees: number
             doctor: {
                 firstName: string;
                 middleName: string | null;
@@ -47,3 +48,6 @@ export type BookingReportData = {
     status: AppointmentStatus;
     doctorScheduleId: number;
 }
+
+
+

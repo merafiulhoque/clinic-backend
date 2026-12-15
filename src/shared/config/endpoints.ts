@@ -51,7 +51,7 @@ export const PUBLIC_ENDPOINTS = {
   VIEW_DOCTORS: "/view-doctors",
   GET_SCHEDULE: "/:doctorClinicId/schedule",
   GET_SLOTS: "/:doctorClinicId/slots",
-  BOOK_SLOT: "/book-slot"
+  BOOK_SLOT: "/book-slot",
 } as const
 
 export const PREFIX_PATIENT_MODULE = BASE + "/patient-module"
@@ -62,3 +62,18 @@ export const PATIENT_MODULE_ENDPOINTS = {
   WALKIN_PATIENT_REGISTRATION: "/walkin-patient-registration",
   PATIENT_LOOKUP: "/:clinicId/patient-lookup"
 } as const
+
+export const PREFIX_PAYMENT = BASE + "/payments"
+
+export const PAYMENT_ENDPOINTS = {
+  CREATE_ORDER: "/create-order",
+  VERIFY_PAYMENT: "/verify-payment"
+} as const
+
+
+export const PREFIX_APPOINTMENT = BASE + "/appointments"
+export const APPOINTMENT_ENDPOINTS = {
+  VIEW_APPOINTMENT_STATUS: "/:appointmentId/status",
+  GET_APPOINTMENTS_OTP: "/get-otp",
+  VERIFY_APPOINTMENTS_OTP: "/verify-otp"
+}

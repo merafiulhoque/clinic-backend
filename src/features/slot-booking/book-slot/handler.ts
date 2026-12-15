@@ -11,7 +11,7 @@ export const bookSlotHandler = async (
 ) => {
     const result = validateSchema(req.body, bookSlotSchema)
     if(!result.success) throw new AppError(422, "invalid input")
-    
+
     const appointment = await bookSlotService(result.data)
     return res.status(201).send(appointment)
 }

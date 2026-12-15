@@ -8,3 +8,8 @@ export interface UserClaim extends JwtPayload {
     id: number
     email: string
 }
+
+export interface PaymentJobData {
+  razorpayOrderId: string
+  razorpayPaymentId: string
+}

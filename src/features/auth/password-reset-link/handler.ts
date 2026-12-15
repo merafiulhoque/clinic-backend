@@ -8,9 +8,8 @@ export const passwordResetLinkHandler = async (
   res: Response
 ) => {
   const result = validateSchema(req.body.email, emailSchema)
-  console.log(result.error)
   if (!result.success) return res.status(422).send({ error: "invalid email id" })
-  
+
   const magicLink = await passwordResetService(result.data)
   return res.status(200).send(magicLink) // later change to "password reset link sent to email"
 

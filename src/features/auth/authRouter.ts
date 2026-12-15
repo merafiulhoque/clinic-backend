@@ -20,7 +20,7 @@ authRouter.post(
 )
 authRouter.post(
   AUTH_ENDPOINTS.SIGNIN,
-  rateLimitMiddleware(5, 60*1000),
+  rateLimitMiddleware(15, 60*1000),
   asyncHandler(signinHandler)
 )
 authRouter.post(
@@ -31,7 +31,7 @@ authRouter.post(
 )
 authRouter.get(
   AUTH_ENDPOINTS.ME,
-  rateLimitMiddleware(50, 60*1000),
+  rateLimitMiddleware(100, 60*1000),
   getUserMiddleware,
   asyncHandler(requireUserHandler)
 )

@@ -5,12 +5,14 @@ import { errorHandler } from "shared/utilities/errorHandler.js"
 import morgan from "morgan"
 
 import {
+  PREFIX_APPOINTMENT,
     PREFIX_AUTH,
     PREFIX_CLINIC,
     PREFIX_DOCTOR,
     PREFIX_DOCTOR_CLINIC,
     PREFIX_MEMBER,
     PREFIX_PATIENT_MODULE,
+    PREFIX_PAYMENT,
     PREFIX_PUBLIC_CORNER,
     PREFIX_SCHEDULE
 } from "shared/config/endpoints.js"
@@ -25,6 +27,9 @@ import { slotRouter } from "features/slot-booking/slotRouter.js"
 import { pmRouter } from "features/patient-module/pmRouter.js"
 import { rateLimitMiddleware } from "shared/middlewares/rateLimitMiddleware.js"
 import helmet from "helmet"
+import { paymentRouter } from "features/payments/paymentRouter.js"
+import { appointmentRouter } from "features/appointments/appointmentRouter.js"
+import "../shared/worker/paymentWorker.js"
 
 export function createApp() {
   const app = express()
@@ -63,6 +68,8 @@ export function createApp() {
   app.use(PREFIX_PUBLIC_CORNER, publicRouter)
   app.use(PREFIX_PUBLIC_CORNER, slotRouter)
   app.use(PREFIX_PATIENT_MODULE, pmRouter)
+  app.use(PREFIX_PAYMENT, paymentRouter)
+  app.use(PREFIX_APPOINTMENT, appointmentRouter)
 
 
   app.use(errorHandler)

@@ -7,6 +7,48 @@ datasource db {
   provider = "postgresql"
 }
 
+enum Role {
+  OWNER
+  MANAGER
+}
+enum Status {
+  ACTIVE
+  INACTIVE
+}
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+enum Weekday {
+  SUNDAY
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+}
+enum BookingPaymentStatus {
+  UNPAID // totally not paid
+  PARTIAL // only reg fees paid
+  PAID // reg fee plus doctor fees both paid
+}
+enum PaymentStatus {
+  CREATED
+  SUCCESS
+  FAILED
+}
+enum PaymentMode {
+  CASH
+  UPI
+  ONLINE
+}
+enum PaymentType {
+  REGISTRATION_FEE
+  DOCTOR_CUM_REGISTRATION_FEE
+}
+
 model User {
   id             Int            @id @default(autoincrement())
   email          String         @unique
@@ -88,39 +130,32 @@ model Appointment {
   startTime        Int
   endTime          Int
   status           AppointmentStatus @default(PENDING)
+  bookingPaymentStatus BookingPaymentStatus @default(UNPAID)
   idempotencyKey   String            @unique
   createdAt        DateTime          @default(now())
   doctorScheduleId Int
   id               Int               @id @default(autoincrement())
   updatedAt        DateTime          @updatedAt
   doctorSchedule   DoctorSchedule    @relation(fields: [doctorScheduleId], references: [id])
-
+  payments Payment[]
+  isInQueue Boolean @default(false)
   @@unique([appointmentDate, doctorScheduleId, patientPhone])
   @@index([doctorScheduleId, appointmentDate, status])
 }
 
-enum Role {
-  OWNER
-  MANAGER
-}
-
-enum Status {
-  ACTIVE
-  INACTIVE
-}
-
-enum AppointmentStatus {
-  PENDING
-  CONFIRMED
-  CANCELLED
-}
-
-enum Weekday {
-  SUNDAY
-  MONDAY
-  TUESDAY
-  WEDNESDAY
-  THURSDAY
-  FRIDAY
-  SATURDAY
+model Payment {
+  id Int @id @default(autoincrement())
+  idempotencyKey String @unique
+  appointmentId Int
+  amount Int // in paise
+  mode PaymentMode
+  status PaymentStatus @default(CREATED)
+  paymentType PaymentType @default(REGISTRATION_FEE)
+  razorpayOrderId String? @unique
+  razorpayPaymentId String? @unique
+  paidAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+  @@index([appointmentId, paymentType, status])
 }

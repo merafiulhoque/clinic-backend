@@ -100,6 +100,11 @@ export const bookSlot = async (data: BookSlotData) => {
               },
               take: 1,
             },
+            doctorClinic: {
+              select: {
+                fees: true
+              }
+            }
           },
         });
 
@@ -158,6 +163,7 @@ export const bookSlot = async (data: BookSlotData) => {
               select: {
                 doctorClinic: {
                   select: {
+                    fees: true,
                     doctor: {
                       select: {
                         firstName: true,
@@ -207,6 +213,7 @@ export const bookSlot = async (data: BookSlotData) => {
               select: {
                 doctorClinic: {
                   select: {
+                    fees: true,
                     doctor: {
                       select: {
                         firstName: true,
