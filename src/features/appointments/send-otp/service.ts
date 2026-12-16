@@ -70,6 +70,6 @@ export const normalizeAppointments = (
     appointmentDate: d.appointmentDate,
     bookedOn: d.createdAt,
     appointmentId: d.id,
-    doctorName: `Dr. ${d.doctorSchedule.doctorClinic.doctor.firstName}`
+    doctorName: `${d.doctorSchedule.doctorClinic.doctor.firstName}`
   }))
 }
