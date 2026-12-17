@@ -1,4 +1,5 @@
 import { GetAppointmentsType } from "features/appointments/schemas.js"
+import { PublicDoctorSearchData } from "features/public-corner/schemas.js"
 import { PaymentType } from "generated/prisma/enums.js"
 
 
@@ -7,7 +8,7 @@ export const REGISTRATION_FEES = Number(50) // Rs. 50
 export const BOOKING_PAYMENT_QUEUE = "payment-processing" as const
 export const OTP_VALIDITY_DURATION = Number(3*60) //3 minute
 
-export const redisKeyDocPub = (page: number) => `REDIS_KEY_FOR_DOCTORS_IN_PUBLIC_DOMAIN:PAGE:${page}`
+export const redisKeyDocPub = (searchFilter: string) => `REDIS_KEY_FOR_DOCTORS_IN_PUBLIC_DOMAIN:FILTER:${searchFilter}`
 export const redisKeyGetStat = (clinicId: number) => `REDIS_KEY_FOR_STATS_OF_CLINIC_ID:${clinicId}`
 export const redisKeyForViewAppointments = (clinicId: number, filter: string) => `APPOINTMENTS_CLINIC_${clinicId}_FILTER_${filter}`
 export const redisKeyForSavingDataForCheckout = (appointmentId: number) => `appointment:checkout:${appointmentId}`

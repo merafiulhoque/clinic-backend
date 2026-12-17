@@ -1,54 +1,44 @@
-import { redis } from "shared/clients/redis.js";
+import { getDataFromRedis, saveDataInRedis } from "shared/clients/redis.js";
 import { viewDoctors } from "../publicDoctorSearchRepo.js";
-import { rawDoctorsList, PublicDoctorSearchData, normalizedDoctorList } from "../schemas.js";
+import {
+    rawDoctorsList,
+    PublicDoctorSearchData,
+    normalizedDoctorList
+} from "../schemas.js";
 import { redisKeyDocPub } from "shared/config/const.js";
 
 export const viewDoctorsService = async (
     searchData: PublicDoctorSearchData
 ) => {
-    const hasFilters = Boolean(
-        searchData.doctorName ||
-        searchData.location ||
-        searchData.clinicName ||
-        searchData.specialization
-    );
+  // 1. Generate cache key using all search parameters
+  const cacheKey = redisKeyDocPub(normalizeSearchInput(searchData));
 
-    // 1. Skip cache for filtered queries
-    if (hasFilters) {
-        const rawList = await viewDoctors(searchData);
-        return normalizeDoctorsList(rawList);
-    }
+  // 2. Check Redis cache
+  const redisEntry = await getDataFromRedis<normalizedDoctorList[]>(cacheKey);
 
-    // 2. Cache only unfiltered paginated results (include limit too)
-    const cacheKey = `${redisKeyDocPub(searchData.page)}:${searchData.limit}`;
-    const redisEntry = await redis.get(cacheKey);
-
-    if (redisEntry) {
-        return JSON.parse(redisEntry);
-    }
-
-    const rawList = await viewDoctors(searchData);
-    const doctorList = normalizeDoctorsList(rawList);
-
-    await redis.set(cacheKey, JSON.stringify(doctorList), {
-        expiration: {
-            type: "EX",
-            value: 5 * 60, // 5 minutes
-        },
-    });
-
+  if (!redisEntry) {
+    // 4. Normalize database response
+    const doctorList = normalizeDoctorsList((await viewDoctors(searchData)));
+    await saveDataInRedis(
+      cacheKey,
+      doctorList,
+      5*60
+    )
     return doctorList;
+  }
+  return redisEntry
 };
 
-
-const normalizeDoctorsList = (data: rawDoctorsList[]): normalizedDoctorList[] => {
+const normalizeDoctorsList = (
+    data: rawDoctorsList[]
+): normalizedDoctorList[] => {
     return data.map(raw => ({
         doctorId: raw.id,
         doctorName: [
-                  raw.firstName,
-                  raw.middleName,
-                  raw.lastName
-                ].filter(Boolean).join(" "),
+            raw.firstName,
+            raw.middleName,
+            raw.lastName
+        ].filter(Boolean).join(" "),
         doctorQualification: raw.qualification,
         doctorAdditionalQualification: raw.additionalQualification,
         doctorSpecialization: raw.specialization,
@@ -59,5 +49,15 @@ const normalizeDoctorsList = (data: rawDoctorsList[]): normalizedDoctorList[] =>
             clinicLocation: clinic.clinics.location,
             fees: clinic.fees
         }))
-    }))
-}
+    }));
+};
+
+const normalizeSearchInput = (data: PublicDoctorSearchData): string => {
+    return Object.values(data)
+        .filter(value =>
+            value !== undefined &&
+            value !== null &&
+            value !== ""
+        )
+        .join("_");
+};
