@@ -1,55 +1,77 @@
+
 import { prisma } from "shared/clients/prisma.js";
 import { PublicDoctorSearchData } from "./schemas.js";
 
 export const viewDoctors = async (
     searchData: PublicDoctorSearchData
 ) => {
-    // Single combined filter so schedule, location, and clinicName match the SAME clinic
+
+    // Clinic-level filters must match the SAME clinic.
+
     const doctorClinicFilter = {
         doctorSchedule: {
             some: {},
         },
+
         ...(searchData.location || searchData.clinicName
             ? {
                 clinics: {
-                    ...(searchData.location
-                        ? { location: { contains: searchData.location, mode: "insensitive" as const } }
-                        : {}),
-                    ...(searchData.clinicName
-                        ? { name: { contains: searchData.clinicName, mode: "insensitive" as const } }
-                        : {}),
+                    ...(searchData.location && {
+                        location: {
+                            contains: searchData.location.trim(),
+                            mode: "insensitive" as const,
+                        },
+                    }),
+
+                    ...(searchData.clinicName && {
+                        name: {
+                            contains: searchData.clinicName.trim(),
+                            mode: "insensitive" as const,
+                        },
+                    }),
                 },
             }
             : {}),
     };
 
+
     return prisma.doctor.findMany({
         where: {
-            AND: [
-                {
-                    doctorClinics: {
-                        some: doctorClinicFilter,
-                    },
-                },
-                ...(searchData.doctorName
-                    ? [{
-                        OR: [
-                            { firstName: { contains: searchData.doctorName, mode: "insensitive" as const } },
-                            { lastName: { contains: searchData.doctorName, mode: "insensitive" as const } },
-                            { middleName: { contains: searchData.doctorName, mode: "insensitive" as const } },
-                        ],
-                    }]
-                    : []),
-                ...(searchData.specialization
-                    ? [{
-                        specialization: {
-                            contains: searchData.specialization,
-                            mode: "insensitive" as const,
+            doctorClinics: {
+                some: doctorClinicFilter,
+            },
+
+            ...(searchData.doctorName && {
+                OR: [
+                    {
+                        firstName: {
+                            contains: searchData.doctorName.trim(),
+                            mode: "insensitive",
                         },
-                    }]
-                    : []),
-            ],
+                    },
+                    {
+                        middleName: {
+                            contains: searchData.doctorName.trim(),
+                            mode: "insensitive",
+                        },
+                    },
+                    {
+                        lastName: {
+                            contains: searchData.doctorName.trim(),
+                            mode: "insensitive",
+                        },
+                    },
+                ],
+            }),
+
+            ...(searchData.specialization && {
+                specialization: {
+                    contains: searchData.specialization.trim(),
+                    mode: "insensitive",
+                },
+            }),
         },
+
         select: {
             id: true,
             firstName: true,
@@ -58,11 +80,14 @@ export const viewDoctors = async (
             qualification: true,
             additionalQualification: true,
             specialization: true,
+
             doctorClinics: {
                 where: doctorClinicFilter,
+
                 select: {
                     id: true,
                     fees: true,
+
                     clinics: {
                         select: {
                             id: true,
@@ -73,11 +98,16 @@ export const viewDoctors = async (
                 },
             },
         },
+
         skip: (searchData.page - 1) * searchData.limit,
         take: searchData.limit,
-        orderBy: { id: "asc" },
+
+        orderBy: {
+            id: "asc",
+        },
     });
 };
+
 
 
 
