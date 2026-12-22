@@ -58,9 +58,10 @@ export const PREFIX_PATIENT_MODULE = BASE + "/patient-module"
 
 export const PATIENT_MODULE_ENDPOINTS = {
   VIEW_APPOINTMENTS: "/:clinicId/appointments",
-  VIEW_SCHEDULES: "/:clinicId/schedules",
+  GET_SCHEDULES: "/:clinicId/schedules",
+  GET_PATIENT_QUEUE: "/:doctorScheduleId/patient-queue",
   WALKIN_PATIENT_REGISTRATION: "/walkin-patient-registration",
-  PATIENT_LOOKUP: "/:clinicId/patient-lookup"
+  PATIENT_LOOKUP: "/:clinicId/patient-lookup",
 } as const
 
 export const PREFIX_PAYMENT = BASE + "/payments"

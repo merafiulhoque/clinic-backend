@@ -48,3 +48,32 @@ export const patientLookupSchema = z.object({
 })
 
 export type patientlookupType = z.infer<typeof patientLookupSchema>
+
+export const getSchedulesSchema = z.object({
+  date: z.coerce.date(),
+  clinicId: z.coerce.number().int().positive()
+})
+
+export type GetSchedulesType = z.infer<typeof getSchedulesSchema>
+
+export interface DoctorScheduleView {
+    doctorScheduleId: number;
+    startTime: number;
+    endTime: number;
+    doctorClinicId: number;
+    doctorInfo: {
+        name: string;
+        qualification: string;
+        additionalQualification: string | null;
+        experience: string | null;
+        specialization: string | null;
+    };
+}
+
+
+export const getpatientQueueSchema = z.object({
+  date: z.coerce.date(),
+  doctorScheduleId: z.coerce.number().int().positive()
+})
+
+export type GetPatientQueueType = z.infer<typeof getpatientQueueSchema>

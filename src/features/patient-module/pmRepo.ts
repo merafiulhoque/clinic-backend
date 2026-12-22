@@ -1,7 +1,7 @@
 import { AppointmentStatus } from "generated/prisma/enums.js"
 import { prisma } from "shared/clients/prisma.js"
 
-import { viewAppointmentFilterType } from "./schemas.js";
+import { GetPatientQueueType, GetSchedulesType, viewAppointmentFilterType } from "./schemas.js";
 import { Prisma } from "generated/prisma/client.js";
 import { getWeekDayFromDate } from "features/slot-booking/slotsRepo.js";
 
@@ -126,6 +126,56 @@ export const viewTodaySchedules = async(
 }
 
 
+// export const viewTodaySchedules = async (
+//   clinicId: number,
+//   date: Date
+// ) => {
+//   const weekDay = getWeekDayFromDate(date);
+//
+//   return prisma.doctorSchedule.findMany({
+//     where: {
+//       dayOfWeek: weekDay,
+//       doctorClinic: {
+//         clinicId,
+//       },
+//     },
+//     select: {
+//       id: true,
+//       startTime: true,
+//       endTime: true,
+//
+//       doctorClinic: {
+//         select: {
+//           doctor: {
+//             select: {
+//               firstName: true,
+//               middleName: true,
+//               lastName: true,
+//               qualification: true,
+//             },
+//           },
+//         },
+//       },
+//
+//       appointments: {
+//         where: {
+//           appointmentDate: date,
+//           status: {
+//             not: "CANCELLED",
+//           },
+//         },
+//         orderBy: {
+//           endTime: "desc",
+//         },
+//         take: 1,
+//         select: {
+//           endTime: true,
+//         },
+//       },
+//     },
+//   });
+// };
+
 
 export const patientLookup = async (
   clinicId: number,
@@ -147,4 +197,65 @@ export const patientLookup = async (
       AND (${patientPhone} = '' OR a."patientPhone" ILIKE ${`%${patientPhone}%`})
     LIMIT 10
   `;
+};
+
+
+export const getSchedules = (
+  data: GetSchedulesType
+) => {
+  return prisma.doctorSchedule.findMany({
+    where: {
+      dayOfWeek: getWeekDayFromDate(data.date),
+      doctorClinic: {
+        clinicId: data.clinicId
+      }
+    },
+    select: {
+      id: true,
+      doctorClinicId: true,
+      startTime: true,
+      endTime: true,
+      doctorClinic: {
+        select: {
+          doctor: {
+            select: {
+              firstName: true,
+              middleName: true,
+              lastName: true,
+              qualification: true,
+              additionalQualification: true,
+              specialization: true,
+              experience: true,
+            }
+          }
+        }
+      }
+    }
+  })
+}
+
+
+export const getPatientQueue = (data: GetPatientQueueType) => {
+    // Normalize to UTC midnight so it matches @db.Date storage
+    const day = new Date(data.date);
+    day.setUTCHours(0, 0, 0, 0);
+
+    return prisma.appointment.findMany({
+        where: {
+            appointmentDate: day,          // ← exact date match
+            doctorScheduleId: data.doctorScheduleId
+        },
+        select: {
+            id: true,
+            patientName: true,
+            startTime: true,
+            patientPhone: true,
+            status: true,
+            bookingPaymentStatus: true,
+            isInQueue: true,
+        },
+        orderBy: {
+            createdAt: "asc",
+        },
+    });
 };

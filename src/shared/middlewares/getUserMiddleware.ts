@@ -11,7 +11,7 @@ export const getUserMiddleware = async (
 ) => {
     const authHeader = req.headers.authorization
     if (!authHeader) {
-      return  res.status(400).send({error: "bad request"})
+      return  res.status(401).send({error: "unauthorized"})
     }
 
     const parts = authHeader.split(" ")

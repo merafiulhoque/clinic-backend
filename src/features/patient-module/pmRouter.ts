@@ -7,6 +7,8 @@ import { createWalkinBooking } from "./create-walkin-appointment/handler.js";
 import { viewAppointmentsHandler } from "./view-appointments/handler.js";
 import { viewTodaysSchedules } from "./view-todays-schedules/handler.js";
 import { patientLookup } from "./patient-lookup/handler.js";
+import { getPatientQueueHandler } from "./get-paient-queues/handler.js";
+import { getSchedulesHandler } from "./get-schedules/handler.js";
 
 export const pmRouter = Router()
 pmRouter.use(rateLimitMiddleware(100, 60*1000)) // 15 req per minute
@@ -24,13 +26,19 @@ pmRouter.post(
 )
 
 pmRouter.get(
-  PATIENT_MODULE_ENDPOINTS.VIEW_SCHEDULES,
+  PATIENT_MODULE_ENDPOINTS.GET_SCHEDULES,
   getUserMiddleware,
-  asyncHandler(viewTodaysSchedules)
+  asyncHandler(getSchedulesHandler)
 )
 
 pmRouter.get(
   PATIENT_MODULE_ENDPOINTS.PATIENT_LOOKUP,
   getUserMiddleware,
   asyncHandler(patientLookup)
+)
+
+pmRouter.get(
+  PATIENT_MODULE_ENDPOINTS.GET_PATIENT_QUEUE,
+  getUserMiddleware,
+  asyncHandler(getPatientQueueHandler)
 )
