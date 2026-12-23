@@ -15,6 +15,7 @@ import {
 } from "../schemas.js";
 
 import { redisKeyDocPub } from "shared/config/const.js";
+import { formatDoctorName } from "shared/utilities/formatDoctorName.js";
 
 const CACHE_TTL = 300;
 const CACHE_VERSION = "v2";
@@ -50,15 +51,7 @@ const normalizeDoctorsList = (
     return data.map((raw) => ({
         doctorId: raw.id,
 
-        doctorName: [
-            raw.firstName,
-            raw.middleName,
-            raw.lastName,
-        ]
-            .filter(Boolean)
-            .join(" ")
-            .trim(),
-
+        doctorName: formatDoctorName({firstName: raw.firstName, middleName: raw.middleName, lastName: raw.lastName}),
         doctorQualification: raw.qualification,
         doctorAdditionalQualification: raw.additionalQualification,
         doctorSpecialization: raw.specialization,

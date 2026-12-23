@@ -5,6 +5,7 @@ import { getDataFromRedis, saveDataInRedis } from "shared/clients/redis.js";
 import { OTP_VALIDITY_DURATION, redisKeyForSaveAppointmentsBeforeOtpVerification, redisKeyForUserDataInRedis, redisKeyToStoreOtp } from "shared/config/const.js";
 import { generateOTP } from "shared/utilities/otpGenerator.js";
 import { generateUUID } from "shared/utilities/uuidGenerator.js";
+import { formatDoctorName } from "shared/utilities/formatDoctorName.js";
 
 
 export const sendOtpService = async(
@@ -70,6 +71,6 @@ export const normalizeAppointments = (
     appointmentDate: d.appointmentDate,
     bookedOn: d.createdAt,
     appointmentId: d.id,
-    doctorName: `${d.doctorSchedule.doctorClinic.doctor.firstName}`
+    doctorName: `${formatDoctorName({ firstName: d.doctorSchedule.doctorClinic.doctor.firstName , middleName: null, lastName: null})}`
   }))
 }

@@ -1,6 +1,7 @@
 import { isUserAnOwner } from "shared/repository/sharedRepo.js"
 import { AppError } from "shared/utilities/errorHandler.js"
 import { getDoctorsList } from "../doctorRepo.js"
+import { formatDoctorName } from "shared/utilities/formatDoctorName.js"
 
 export const getDoctorsListService = async (
     userId: number
@@ -15,7 +16,7 @@ export const getDoctorsListService = async (
 
     const normalizedList = lists.map( list => ({
         doctorId: list.id,
-        fullName: list.firstName + " " +list.middleName + " "+  list.lastName,
+        fullName: formatDoctorName({firstName: list.firstName, middleName: list.middleName, lastName: list.lastName}),
         clinics: list.doctorClinics.map(clinic => ({
             clinicId: clinic.clinicId,
             clinicName: clinic.clinics.name,

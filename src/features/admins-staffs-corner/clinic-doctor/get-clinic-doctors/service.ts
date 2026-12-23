@@ -1,4 +1,5 @@
 import {getAssignedDoctors} from "features/admins-staffs-corner/clinic-doctor/clinicDoctorRepo.js";
+import { formatDoctorName } from "shared/utilities/formatDoctorName.js";
 
 export const getClinicDoctorsService = async (
     ownerId: number,
@@ -25,11 +26,7 @@ const normalize = (
     clinicId: cAndD.id,
     doctorsOfThisClinic: cAndD.doctorClinic.map(doctor => ({
       doctorClinicId: doctor.id,
-      doctorName: [
-        doctor.doctor.firstName,
-        doctor.doctor.middleName,
-        doctor.doctor.lastName
-        ].filter(Boolean).join(" ")
+      doctorName: formatDoctorName({...doctor.doctor})
       }))
     }))
 }

@@ -1,3 +1,4 @@
+import { formatDoctorName } from "shared/utilities/formatDoctorName.js"
 import { viewAllDoctors } from "../doctorRepo.js"
 
 export const viewAllDoctorsService = async (
@@ -24,11 +25,11 @@ const normalize = (
    }[] => {
   return data.map(doctor => ({
     doctorId: doctor.id,
-    doctorName: [
-      doctor.firstName,
-      doctor.middleName,
-      doctor.lastName
-    ].filter(Boolean).join(" "),
+    doctorName: formatDoctorName({
+      firstName: doctor.firstName,
+      middleName: doctor.middleName,
+      lastName: doctor.lastName
+    }),
     doctorQualification: doctor.qualification
   }))
 }

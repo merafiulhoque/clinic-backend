@@ -6,7 +6,7 @@ export const formatDoctorName = (
   }
 ) => {
   return [
-    data.firstName, data.middleName, data.lastName
+    "Dr.", data.firstName, data.middleName, data.lastName
     ].filter(Boolean).join(" ")
 }
 
@@ -23,13 +23,14 @@ type DoctorProfileInput = {
 
 export const summarizeDoctorProfile = (doctor: DoctorProfileInput) => {
   const fullName = [
+    "Dr.",
     doctor.firstName,
     doctor.middleName,
     doctor.lastName,
   ].filter(Boolean).join(" ");
 
   return {
-    name: `Dr. ${fullName}`,
+    name: fullName,
     qualification: doctor.qualification,
     additionalQualification: doctor.additionalQualification,
     experience: doctor.experience,
