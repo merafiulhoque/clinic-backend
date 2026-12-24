@@ -15,8 +15,8 @@ skills-lock.json
 /.env*
 /FRONTEND_DESIGN_PLAN.md
 /thingstobuild.md
-/DOCUMENTATION.md
-/ENDPOINTS.md
+# /DOCUMENTATION.md
+# /ENDPOINTS.md
 test.js
 /test.js
 /test.sql
