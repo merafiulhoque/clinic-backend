@@ -1,4 +1,4 @@
-import { AppointmentStatus } from "generated/prisma/enums.js"
+import { AppointmentStatus, BookingPaymentStatus, PaymentStatus } from "generated/prisma/enums.js"
 import { prisma } from "shared/clients/prisma.js"
 
 import { GetPatientQueueType, GetSchedulesType, viewAppointmentFilterType } from "./schemas.js";
@@ -236,7 +236,6 @@ export const getSchedules = (
 
 
 export const getPatientQueue = (data: GetPatientQueueType) => {
-    // Normalize to UTC midnight so it matches @db.Date storage
     const day = new Date(data.date);
     day.setUTCHours(0, 0, 0, 0);
 
@@ -259,3 +258,27 @@ export const getPatientQueue = (data: GetPatientQueueType) => {
         },
     });
 };
+
+
+export const getCollectableAmount = (appointmentId: number) => {
+  return prisma.appointment.findFirst({
+    where: {
+      status: AppointmentStatus.PENDING,
+      bookingPaymentStatus: {
+        in: [BookingPaymentStatus.PARTIAL, BookingPaymentStatus.UNPAID]
+      }
+    },
+    select: {
+      bookingPaymentStatus: true,
+      doctorSchedule: {
+        select: {
+          doctorClinic: {
+            select: {
+              fees: true
+            }
+          }
+        }
+      }
+    }
+  })
+}

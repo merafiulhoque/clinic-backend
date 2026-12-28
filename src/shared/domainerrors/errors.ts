@@ -24,3 +24,5 @@ export const ERR_MALFORMED_TOKEN = {
     status: 400,
     error: "malformed token"
 } as const
+
+export const ERR_CODE_ACCESS_TOKEN_EXPIRED = "access token expired" as const

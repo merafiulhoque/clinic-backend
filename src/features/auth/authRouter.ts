@@ -9,6 +9,7 @@ import { requireUserHandler } from "./me/handler.js";
 import { rateLimitMiddleware } from "shared/middlewares/rateLimitMiddleware.js";
 import { passwordResetLinkHandler } from "./password-reset-link/handler.js";
 import { passwordResetHandler } from "./password-reset/handler.js";
+import { refreshHandler } from "./refresh/handler.js";
 
 export const authRouter = Router()
 
@@ -46,4 +47,9 @@ authRouter.patch(
   AUTH_ENDPOINTS.PASSWORD_RESET,
   rateLimitMiddleware(5, 60_000),
   asyncHandler(passwordResetHandler)
+)
+
+authRouter.get(
+  AUTH_ENDPOINTS.REFRESH,
+  asyncHandler(refreshHandler)
 )

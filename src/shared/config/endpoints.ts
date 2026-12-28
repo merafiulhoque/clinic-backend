@@ -8,7 +8,8 @@ export const AUTH_ENDPOINTS = {
   SIGNOUT: "/signout",
   ME: "/me",
   PASSWORD_RESET_LINK: "/password-reset-link",
-  PASSWORD_RESET: "/password-reset"
+  PASSWORD_RESET: "/password-reset",
+  REFRESH: "/refresh"
 } as const
 
 export const PREFIX_CLINIC = BASE + "/clinic"

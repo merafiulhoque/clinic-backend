@@ -4,23 +4,25 @@ import { SECRETS } from "shared/config/secret.js"
 import { UserClaim } from "shared/types/index.js"
 import { AppError } from "./errorHandler.js"
 import { redis } from "shared/clients/redis.js"
+import { ERR_CODE_ACCESS_TOKEN_EXPIRED } from "shared/domainerrors/errors.js"
+
+const RESERVED_CLAIMS = ["iat", "exp", "nbf", "iss", "sub", "aud", "jti"] as const;
 
 export const signJWT = (
     data: UserClaim,
     secret: string,
     expiryInSeconds: number
 ) => {
-    return jwt.sign(
-        data,
-        secret,
-        {
-            algorithm: SECRETS.JWT_SIGNING_METHOD,
-            expiresIn: expiryInSeconds,
-            issuer: SECRETS.TOKEN_ISSUER,
-            subject: SECRETS.TOKEN_SUB
-        }
-    )
-}
+    const payload: Record<string, unknown> = { ...data };
+    for (const key of RESERVED_CLAIMS) delete payload[key];
+
+    return jwt.sign(payload, secret, {
+        algorithm: SECRETS.JWT_SIGNING_METHOD,
+        expiresIn: expiryInSeconds,
+        issuer: SECRETS.TOKEN_ISSUER,
+        subject: SECRETS.TOKEN_SUB,
+    });
+};
 
 const getRevokedTokenKey = (token: string) => {
     const tokenHash = createHash("sha256").update(token).digest("hex")
@@ -40,7 +42,10 @@ export const verifyJWT = async (
                 algorithms: [SECRETS.JWT_SIGNING_METHOD]
             }
         )
-    } catch {
+    } catch (err) {
+        if (err instanceof jwt.TokenExpiredError) {
+            throw new AppError(401, "access token expired", ERR_CODE_ACCESS_TOKEN_EXPIRED)
+        }
         throw new AppError(401, "unauthorized")
     }
 
@@ -65,10 +70,7 @@ export const verifyJWT = async (
     }
 }
 
-export const revokeJWT = async (
-    token: string,
-    secret: string
-) => {
+export const revokeJWT = async ( token: string, secret: string ) => {
     await verifyJWT(token, secret)
     const data = jwt.decode(token)
     if (!data || typeof data === "string" || typeof data.exp !== "number") {

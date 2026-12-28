@@ -1,5 +1,8 @@
 import { AppointmentStatus } from "generated/prisma/enums.js";
+import { paramsNumberSchema } from "shared/schemas/schemaHelpers.js";
 import z from "zod";
+
+
 
 export const viewAppointmentSchema = z.discriminatedUnion("type", [
   z.object({
@@ -51,7 +54,7 @@ export type patientlookupType = z.infer<typeof patientLookupSchema>
 
 export const getSchedulesSchema = z.object({
   date: z.coerce.date(),
-  clinicId: z.coerce.number().int().positive()
+  clinicId: paramsNumberSchema
 })
 
 export type GetSchedulesType = z.infer<typeof getSchedulesSchema>
@@ -73,7 +76,7 @@ export interface DoctorScheduleView {
 
 export const getpatientQueueSchema = z.object({
   date: z.coerce.date(),
-  doctorScheduleId: z.coerce.number().int().positive()
+  doctorScheduleId: paramsNumberSchema
 })
 
 export type GetPatientQueueType = z.infer<typeof getpatientQueueSchema>

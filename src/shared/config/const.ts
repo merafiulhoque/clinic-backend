@@ -1,5 +1,4 @@
 import { GetAppointmentsType } from "features/appointments/schemas.js"
-import { PublicDoctorSearchData } from "features/public-corner/schemas.js"
 import { PaymentType } from "generated/prisma/enums.js"
 
 
