@@ -1,9 +1,12 @@
-import { AppointmentStatus, BookingPaymentStatus, PaymentStatus } from "generated/prisma/enums.js"
+import { AppointmentStatus, BookingPaymentStatus, PaymentMode, PaymentStatus, PaymentType } from "generated/prisma/enums.js"
 import { prisma } from "shared/clients/prisma.js"
 
-import { GetPatientQueueType, GetSchedulesType, viewAppointmentFilterType } from "./schemas.js";
+import { CollectAmountType, GetPatientQueueType, GetSchedulesType, viewAppointmentFilterType } from "./schemas.js";
 import { Prisma } from "generated/prisma/client.js";
 import { getWeekDayFromDate } from "features/slot-booking/slotsRepo.js";
+import { AppError } from "shared/utilities/errorHandler.js";
+import { uuid } from "uuidv4";
+import { REGISTRATION_FEES } from "shared/config/const.js";
 
 export const viewAppointments = async (
   clinicId: number,
@@ -261,12 +264,9 @@ export const getPatientQueue = (data: GetPatientQueueType) => {
 
 
 export const getCollectableAmount = (appointmentId: number) => {
-  return prisma.appointment.findFirst({
+  return prisma.appointment.findUnique({
     where: {
-      status: AppointmentStatus.PENDING,
-      bookingPaymentStatus: {
-        in: [BookingPaymentStatus.PARTIAL, BookingPaymentStatus.UNPAID]
-      }
+      id: appointmentId
     },
     select: {
       bookingPaymentStatus: true,
@@ -280,5 +280,75 @@ export const getCollectableAmount = (appointmentId: number) => {
         }
       }
     }
+  })
+}
+
+
+export const collectAmount = async (data: CollectAmountType) => {
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`
+        SELECT id FROM "Appointment" WHERE id=${data.appointmentId} FOR UPDATE
+      `
+    const appointment = await tx.appointment.findFirst({
+      where: {
+        id: data.appointmentId,
+        bookingPaymentStatus: {
+          in: [BookingPaymentStatus.PARTIAL, BookingPaymentStatus.UNPAID]
+        }
+      },
+      select: {
+        bookingPaymentStatus: true,
+        doctorSchedule: {
+          select: {
+            doctorClinic: {
+              select: {
+                fees: true
+              }
+            }
+          }
+        }
+      }
+    })
+    if (!appointment) {
+      throw new AppError(404, "Appointment not found");
+    }
+
+    const collectableAmount = appointment.bookingPaymentStatus === BookingPaymentStatus.UNPAID ?
+        REGISTRATION_FEES + appointment.doctorSchedule.doctorClinic.fees :
+      appointment.bookingPaymentStatus === BookingPaymentStatus.PARTIAL ?
+        appointment.doctorSchedule.doctorClinic.fees : 0
+
+    console.log("IN DB:: ", appointment, collectableAmount, data.amount)
+
+    if (collectableAmount !== data.amount) {
+      throw new AppError(400, `collectable amount: ${collectableAmount}, data.amount ${data.amount}`)
+    }
+
+    await tx.payment.create({
+      data: {
+        idempotencyKey: uuid(),
+        appointmentId: data.appointmentId,
+        amount: data.amount * 100 , // payment record in paise
+        mode: data.paymentMode,
+        status: PaymentStatus.SUCCESS,
+        paymentType: data.paymentType,
+        paidAt: new Date()
+      },
+      select: {
+        id: true,
+      }
+    })
+
+    await tx.appointment.update({
+      where: {
+        id: data.appointmentId
+      },
+      data: {
+        status: AppointmentStatus.CONFIRMED,
+        bookingPaymentStatus: BookingPaymentStatus.PAID,
+        isInQueue: true
+      }
+    })
+
   })
 }

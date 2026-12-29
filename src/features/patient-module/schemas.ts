@@ -1,4 +1,4 @@
-import { AppointmentStatus } from "generated/prisma/enums.js";
+import { AppointmentStatus, BookingPaymentStatus, PaymentMode, PaymentType } from "generated/prisma/enums.js";
 import { paramsNumberSchema } from "shared/schemas/schemaHelpers.js";
 import z from "zod";
 
@@ -80,3 +80,18 @@ export const getpatientQueueSchema = z.object({
 })
 
 export type GetPatientQueueType = z.infer<typeof getpatientQueueSchema>
+
+export const collectAmountSchema = z.object({
+  amount: z.number().min(0).positive(),
+  appointmentId: paramsNumberSchema,
+  paymentMode: z.enum(PaymentMode),
+  paymentType: z.enum(PaymentType)
+})
+
+export type CollectAmountType = z.infer<typeof collectAmountSchema>
+
+export type GetCollectableAmountResponse = {
+  registrationFees: number,
+  doctorFees: number,
+  bookingPaymentStatus: BookingPaymentStatus
+}

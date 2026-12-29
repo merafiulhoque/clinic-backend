@@ -3,7 +3,7 @@ import { validateSchema } from "shared/utilities/validateSchema.js";
 import { Request, Response } from "express";
 import { getCollectableAmountService } from "./service.js";
 
-export const getCollectableAmount = async (
+export const getCollectableAmountHandler = async (
   req: Request,
   res: Response
 ) => {
@@ -11,6 +11,6 @@ export const getCollectableAmount = async (
   if (!result.success) {
     return res.status(422).send({error: "invalid appointment id"})
   }
-  const fees = await getCollectableAmountService(result.data)
-  return res.status(200).send(fees)
+  const data = await getCollectableAmountService(result.data)
+  return res.status(200).send(data)
 }

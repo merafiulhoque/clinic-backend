@@ -23,3 +23,5 @@ export const redisKeyToStoreOtp = (uuid: string) => `otp:${uuid}`
 export const redisKeyForUserDataInRedis = (uuid: string) => `REDIS_KEY_FOR_USERS_DATA:${uuid}`
 
 export const redisKeyForPasswordReset = (uuid: string) => `REDIS_KEY_FOR_PASSWORD_RESET:UUID_${uuid}`
+
+export const redisKeyForCollectableAmount = (appointmentId: number) => `collectable_amount:${appointmentId}`

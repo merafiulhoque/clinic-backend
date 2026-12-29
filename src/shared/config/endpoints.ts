@@ -63,6 +63,8 @@ export const PATIENT_MODULE_ENDPOINTS = {
   GET_PATIENT_QUEUE: "/:doctorScheduleId/patient-queue",
   WALKIN_PATIENT_REGISTRATION: "/walkin-patient-registration",
   PATIENT_LOOKUP: "/:clinicId/patient-lookup",
+  GET_COLLECTABLE_AMOUNT: "/:appointmentId/collectable-amount",
+  COLLECT_AMOUNT: "/:appointmentId/collect-amount"
 } as const
 
 export const PREFIX_PAYMENT = BASE + "/payments"
