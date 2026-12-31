@@ -9,12 +9,12 @@ export const createDoctorHandler = async (
     req: Request,
     res: Response
 ) => {
-    
+    console.log(req.headers)
     const user = req.user
     if (!user) throw new AppError(
         ERR_UNAUTHORIZED.status, ERR_UNAUTHORIZED.error
     )
-    
+
     const result = validateSchema(req.body, createDoctorSchema)
     if (!result.success) throw new AppError(
         ERR_INVALID_INPUT.status, ERR_INVALID_INPUT.error
