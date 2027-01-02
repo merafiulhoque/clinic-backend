@@ -24,7 +24,7 @@ import { scheduleRouter } from "features/admins-staffs-corner/doctorSchedule/sch
 import { doctorClinicRouter } from "features/admins-staffs-corner/clinic-doctor/doctorClinicRouter.js"
 import { publicRouter } from "features/public-corner/publicRouter.js"
 import { slotRouter } from "features/slot-booking/slotRouter.js"
-import { pmRouter } from "features/patient-module/pmRouter.js"
+import { pmRouter } from "features/admins-staffs-corner/patient-module/pmRouter.js"
 import { rateLimitMiddleware } from "shared/middlewares/rateLimitMiddleware.js"
 import helmet from "helmet"
 import { paymentRouter } from "features/payments/paymentRouter.js"
@@ -56,8 +56,11 @@ export function createApp() {
 
 
 
-  app.head("/", (_req, res) => { return res.status(200).send("ok") })
-  app.get("/", (_req, res) => { return res.status(200).send("ok") })
+  app.head("/", (_req, res) => res.status(200).end("ok"))
+  app.get("/", (_req, res) => res.status(200).end("ok"))
+  app.get("/favicon.ico", (_req, res) => res.status(204).end())
+  app.head("/", (_req, res) => res.status(200).end("ok"))
+  app.options("/", (_req, res) => res.status(200).end("ok"))
 
   app.use(PREFIX_AUTH, authRouter)
   app.use(PREFIX_CLINIC, clinicRouter)

@@ -1,8 +1,8 @@
 import { Role } from "generated/prisma/enums.js";
 import { prisma } from "shared/clients/prisma.js";
-import { redis } from "shared/clients/redis.js";
+import { getDataFromRedis, redis, saveDataInRedis } from "shared/clients/redis.js";
 import { redisRoleCacheKey, ROLE_CACHE_TTL_SECONDS } from "shared/config/const.js";
-import { VALID_ROLES } from "shared/config/permission/role.js";
+import { VALID_ROLES } from "shared/config/permission/roleGroup.js";
 import { AppError } from "shared/utilities/errorHandler.js";
 
 /**
@@ -27,7 +27,7 @@ export const getUserClinicRole = async (
 
     // 1. Check Redis cache (fall back to DB on a temporary Redis error)
     try {
-        const cachedRole = await redis.get(cacheKey);
+        const cachedRole = await getDataFromRedis<Role>(cacheKey);
         if (cachedRole && VALID_ROLES.has(cachedRole)) {
             return cachedRole as Role;
         }
@@ -56,9 +56,11 @@ export const getUserClinicRole = async (
     try {
         // node-redis syntax; for ioredis use:
         // await redis.set(cacheKey, clinicMember.role, "EX", ROLE_CACHE_TTL_SECONDS);
-        await redis.set(cacheKey, clinicMember.role, {
-            EX: ROLE_CACHE_TTL_SECONDS,
-        });
+      await saveDataInRedis(
+        cacheKey,
+        clinicMember.role,
+        ROLE_CACHE_TTL_SECONDS
+        )
     } catch (err) {
         console.error("[getUserClinicRole] Redis set failed:", err);
     }

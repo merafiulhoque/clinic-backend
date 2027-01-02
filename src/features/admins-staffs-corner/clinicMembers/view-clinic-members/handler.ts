@@ -1,16 +1,11 @@
-import { Request, Response } from "express"
-import { AppError } from "shared/utilities/errorHandler.js"
+import { Response } from "express"
 import { viewClinicMembersService } from "./service.js"
+import { AuthenticatedRequest } from "shared/types/express.js"
 
 export const viewClinicMembers = async (
-  req: Request,
+  req: AuthenticatedRequest,
   res: Response
 ) => {
-  const clinicId = req.params.clinicId
-  if (Number.isNaN(clinicId)) throw new AppError(400, "bad request")
-  if(typeof Number(clinicId) !== "number") throw new AppError(400, "bad request")
-  const user = req.user
-  if (!user) throw new AppError(401, "unauthorized")
-  const members = await viewClinicMembersService(user.id, Number(clinicId))
+  const members = await viewClinicMembersService(req.user.id, req.clinicId)
   return res.status(200).send(members)
 }

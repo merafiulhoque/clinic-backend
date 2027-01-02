@@ -10,6 +10,8 @@ datasource db {
 enum Role {
   OWNER
   MANAGER
+  DOCTOR
+  RECEPTIONIST
 }
 enum Status {
   ACTIVE
@@ -99,6 +101,7 @@ model Doctor {
   createdBy               User           @relation("doctorCreatedBy", fields: [createdById], references: [id])
   user                    User           @relation(fields: [userId], references: [id])
   doctorClinics           DoctorClinic[]
+  profileImageUrl String?
 }
 
 model DoctorClinic {

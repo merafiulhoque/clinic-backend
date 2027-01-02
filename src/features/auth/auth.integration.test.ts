@@ -31,6 +31,7 @@ vi.mock("shared/clients/redis.js", () => ({
 import { authRouter } from "./authRouter.js";
 import { errorHandler } from "shared/utilities/errorHandler.js";
 import cfg from "shared/config/env.js";
+import { ERR_INVALID_INPUT } from "shared/config/messages/errorCodes.js";
 
 const app = express();
 app.use(express.json());
@@ -114,6 +115,10 @@ describe("Auth API integration", () => {
       .post("/api/v1/auth/signin")
       .send({ email: "missing@example.com", password: "Secret123!" });
 
-    expect(response.status).toBe(409);
+    expect(response.status).toBe(422);
+    expect(response.body).toBe({
+      error: "invalid input",
+      code: ERR_INVALID_INPUT
+    })
   });
 });

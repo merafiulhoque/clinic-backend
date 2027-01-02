@@ -318,7 +318,6 @@ export const collectAmount = async (data: CollectAmountType) => {
       appointment.bookingPaymentStatus === BookingPaymentStatus.PARTIAL ?
         appointment.doctorSchedule.doctorClinic.fees : 0
 
-    console.log("IN DB:: ", appointment, collectableAmount, data.amount)
 
     if (collectableAmount !== data.amount) {
       throw new AppError(400, `collectable amount: ${collectableAmount}, data.amount ${data.amount}`)

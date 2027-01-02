@@ -14,7 +14,6 @@ export const collectAmountService = async (data: CollectAmountType) => {
     collectableAmountResponse.bookingPaymentStatus === BookingPaymentStatus.UNPAID ?
       collectableAmountResponse.doctorFees + collectableAmountResponse.registrationFees : 0
 
-  console.log("In service::", collectableAmountResponse, collectableAmount, data.amount)
 
   if (collectableAmount !== data.amount) {
     throw new AppError(400, "amount mismatch")

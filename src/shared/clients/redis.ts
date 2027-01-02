@@ -9,9 +9,9 @@ redis.on("error", (err) => {
   console.error("Redis error:", err);
 });
 
-export const saveDataInRedis = async (
+export const saveDataInRedis = async <T>(
   key: string,
-  data: any,
+  data: T,
   ttl: number // time in second
 ) => {
   await redis.set(
@@ -26,11 +26,14 @@ export const saveDataInRedis = async (
   )
 }
 
-export const getDataFromRedis = async<T>(
-  key: string
-) => {
-  const data = await redis.get(key)
-  if (!data) return null
+export const getDataFromRedis = async <T>(key: string): Promise<T | null> => {
+  const raw = await redis.get(key);
+  if (!raw) return null;
 
-  return JSON.parse(data) as T
-}
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    await redis.del(key); // corrupt entry: drop it and fall back to Postgres
+    return null;
+  }
+};

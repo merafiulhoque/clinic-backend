@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { viewAppointmentsHandler } from "features/patient-module/view-appointments/handler.js";
+import { viewAppointmentsHandler } from "features/admins-staffs-corner/patient-module/view-appointments/handler.js";
 import { APPOINTMENT_ENDPOINTS } from "shared/config/endpoints.js";
 import { asyncHandler } from "shared/utilities/asyncHandler.js";
 import { viewAppointmentStatusHandler } from "./appointment-status/handler.js";

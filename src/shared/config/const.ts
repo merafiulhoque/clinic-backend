@@ -30,3 +30,6 @@ export const redisKeyForPasswordReset = (uuid: string) => `REDIS_KEY_FOR_PASSWOR
 export const redisKeyForCollectableAmount = (appointmentId: number) => `collectable_amount:${appointmentId}`
 
 export const redisRoleCacheKey = (clinicId: number|string, userId: number|string) => `role:${clinicId}:${userId}`
+
+
+export const CLINIC_ID_HEADER = "x-clinic-id" as const

@@ -1,16 +1,13 @@
-import { Request, Response } from "express"
-import { ERR_UNAUTHORIZED } from "shared/domainerrors/errors.js"
-import { AppError } from "shared/utilities/errorHandler.js"
+import { Response } from "express"
 import { userClinicInfoService } from "./service.js"
 import { UserClinicInfo } from "../schemas.js"
+import { AuthenticatedRequest } from "shared/types/express.js"
 
 
 export const getUserClinicInfoHandler = async (
-    req: Request,
+    req: AuthenticatedRequest,
     res: Response
 ) => {
-    const user = req.user
-    if (!user) throw new AppError(ERR_UNAUTHORIZED.status, ERR_UNAUTHORIZED.error)
-    const userClinics: UserClinicInfo[] = await userClinicInfoService(user.id)
+    const userClinics: UserClinicInfo[] = await userClinicInfoService(req.user.id)
     return res.status(200).send(userClinics)
 }
